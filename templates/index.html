@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iris Classifier</title>
+<style>
+:root{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e8efe9;background:#101b17;color-scheme:dark;--accent:#a6e0aa;--muted:#a9bdb1;--panel:#192923;--line:#31473c}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top right,#283d2e 0,transparent 45%),#101b17}main{max-width:1100px;margin:auto;padding:48px 24px}header{display:flex;align-items:center;gap:14px;margin-bottom:35px}.brand{width:44px;height:44px;border-radius:15px;background:#a6e0aa;color:#102019;font-size:28px;display:grid;place-items:center}header strong{font-size:18px}header small{display:block;color:var(--muted);margin-top:2px}h1{font-size:clamp(30px,5vw,50px);letter-spacing:-.045em;margin:0 0 8px;line-height:1.05}h2{font-size:20px;margin:0}p{color:var(--muted);line-height:1.6;margin:8px 0 0}.intro{margin-bottom:28px}.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:20px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:25px;min-width:0;box-shadow:0 18px 60px #0002}.examples{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 25px}.preset{background:#22382c;color:#d8e7db;border:1px solid #40594a;padding:8px 12px;border-radius:100px;cursor:pointer;font:inherit;font-size:13px}.preset:hover{background:#365443}.preset:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{border:1px solid var(--line);background:#14221b;padding:15px;border-radius:16px;min-width:0}.field label{font-weight:650;font-size:14px;display:block}.numberline{display:flex;align-items:center;gap:8px;margin:10px 0}.numberline input{width:100%;min-width:0;background:transparent;color:#e8efe9;border:0;font:inherit;font-size:31px;font-weight:600;letter-spacing:-.04em;padding:0}.numberline span{font-size:12px;color:var(--muted)}input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer;margin:8px 0}.range-label{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}.primary{display:block;width:100%;background:var(--accent);color:#13261a;font:inherit;font-weight:750;border:0;border-radius:13px;padding:15px;margin-top:22px;cursor:pointer}.primary:hover{background:#c0f1c0}.primary:disabled{opacity:.65;cursor:wait}.error{color:#ffb7ae;font-size:14px;margin-top:13px;min-height:21px}.result{display:flex;flex-direction:column;justify-content:space-between;gap:20px}.prediction{background:linear-gradient(140deg,#253e31,#182921);border:1px solid #40594b;border-radius:18px;padding:24px;margin-top:16px}.eyebrow{color:#b0cdb8;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.12em}.prediction h3{font-size:clamp(24px,3.4vw,36px);line-height:1.15;margin:10px 0;letter-spacing:-.04em;overflow-wrap:anywhere}.confidence{font-size:15px;color:var(--accent);font-weight:600}.score{margin:20px 0}.score-label{display:flex;justify-content:space-between;gap:5px;color:#c6d7ca;font-size:14px;margin-bottom:8px}.track{height:9px;background:#34453b;border-radius:20px;overflow:hidden}.fill{width:0;height:100%;background:#a6e0aa;border-radius:20px;transition:width .35s ease}.score:nth-of-type(2) .fill{background:#d7c0ed}.score:nth-of-type(3) .fill{background:#9ecbe9}.note{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:15px;margin:0}.footer{font-size:12px;color:var(--muted);margin-top:24px;text-align:center}@media(max-width:800px){main{padding:24px 16px}.grid{grid-template-columns:1fr}.panel{padding:19px}}@media(max-width:400px){.fields{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand" aria-hidden="true">✳</div><div><strong>Iris Lab</strong><small>Machine learning classifier</small></div></header>
+<section class="intro"><h1>Discover the iris species.</h1><p>Enter four flower measurements and let your trained model predict the species.</p></section>
+<div class="grid">
+<section class="panel">
+<h2>Flower measurements</h2><p>All measurements are in centimeters.</p>
+<div class="examples" aria-label="Example measurements">
+<button class="preset" type="button" data-values="5.1,3.5,1.4,0.2">Setosa example</button>
+<button class="preset" type="button" data-values="6.0,2.9,4.5,1.5">Versicolor example</button>
+<button class="preset" type="button" data-values="6.7,3.0,5.7,2.3">Virginica example</button>
+</div>
+<form id="predict-form">
+<div class="fields">
+<div class="field"><label for="sepal_length">Sepal length</label><div class="numberline"><input id="sepal_length" type="number" min="0.1" max="20" step="0.1" value="5.1" required><span>cm</span></div><input type="range" min="0.1" max="10" step="0.1" value="5.1" aria-label="Sepal length slider" data-for="sepal_length"><div class="range-label"><span>0.1</span><span>10</span></div></div>
+<div class="field"><label for="sepal_width">Sepal width</label><div class="numberline"><input id="sepal_width" type="number" min="0.1" max="20" step="0.1" value="3.5" required><span>cm</span></div><input type="range" min="0.1" max="10" step="0.1" value="3.5" aria-label="Sepal width slider" data-for="sepal_width"><div class="range-label"><span>0.1</span><span>10</span></div></div>
+<div class="field"><label for="petal_length">Petal length</label><div class="numberline"><input id="petal_length" type="number" min="0.1" max="20" step="0.1" value="1.4" required><span>cm</span></div><input type="range" min="0.1" max="10" step="0.1" value="1.4" aria-label="Petal length slider" data-for="petal_length"><div class="range-label"><span>0.1</span><span>10</span></div></div>
+<div class="field"><label for="petal_width">Petal width</label><div class="numberline"><input id="petal_width" type="number" min="0.1" max="20" step="0.1" value="0.2" required><span>cm</span></div><input type="range" min="0.1" max="10" step="0.1" value="0.2" aria-label="Petal width slider" data-for="petal_width"><div class="range-label"><span>0.1</span><span>10</span></div></div>
+</div>
+<button class="primary" type="submit" id="predict-btn">Predict species →</button>
+<div class="error" id="error" role="alert"></div>
+</form></section>
+<section class="panel result" aria-live="polite">
+<div><h2>Prediction results</h2><div class="prediction"><div class="eyebrow">Predicted species</div><h3 id="species">Ready to predict</h3><div class="confidence" id="confidence">Submit measurements to see your result.</div></div></div>
+<div><h2>Species probabilities</h2>
+<div class="score" data-species="Iris setosa"><div class="score-label"><span>Iris setosa</span><strong>—</strong></div><div class="track"><div class="fill"></div></div></div>
+<div class="score" data-species="Iris versicolor"><div class="score-label"><span>Iris versicolor</span><strong>—</strong></div><div class="track"><div class="fill"></div></div></div>
+<div class="score" data-species="Iris virginica"><div class="score-label"><span>Iris virginica</span><strong>—</strong></div><div class="track"><div class="fill"></div></div></div></div>
+<p class="note">Probabilities come from the Logistic Regression model. They are model estimates, not a guarantee of the true species.</p>
+</section>
+</div>
+<div class="footer">StandardScaler + Logistic Regression · FastAPI · scikit-learn</div>
+</main>
+<script>
+const form = document.getElementById('predict-form');
+const btn = document.getElementById('predict-btn');
+const error = document.getElementById('error');
+const names = ['sepal_length', 'sepal_width', 'petal_length', 'petal_width'];
+const inputs = names.map(name => document.getElementById(name));
+const sliders = names.map(name => document.querySelector('[data-for="'+name+'"]'));
+function clearResult() {
+  document.getElementById('species').textContent = 'Ready to predict';
+  document.getElementById('confidence').textContent = 'Submit measurements to see your result.';
+  document.querySelectorAll('.score').forEach(row => {
+    row.querySelector('strong').textContent = '—';
+    row.querySelector('.fill').style.width = '0%';
+  });
+  error.textContent = '';
+}
+inputs.forEach((input, i) => {
+  input.addEventListener('input', () => {
+    sliders[i].value = input.value;
+    clearResult();
+  });
+  sliders[i].addEventListener('input', () => {
+    input.value = sliders[i].value;
+    clearResult();
+  });
+});
+document.querySelectorAll('.preset').forEach(button => {
+  button.addEventListener('click', () => {
+    button.dataset.values.split(',').forEach((value, i) => {
+      inputs[i].value = value;
+      sliders[i].value = value;
+    });
+    clearResult();
+  });
+});
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!form.reportValidity()) return;
+  clearResult();
+  btn.disabled = true;
+  btn.textContent = 'Predicting…';
+  const controls = [...inputs, ...sliders, ...document.querySelectorAll('.preset')];
+  controls.forEach(control => control.disabled = true);
+  try {
+    const payload = Object.fromEntries(names.map((name, i) => [name, Number(inputs[i].value)]));
+    const response = await fetch('/predict', {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+    });
+    if (!response.ok) throw new Error('Prediction failed. Check your inputs and server.');
+    const result = await response.json();
+    document.getElementById('species').textContent = result.species;
+    document.getElementById('confidence').textContent = result.confidence.toFixed(1) + '% model confidence';
+    document.querySelectorAll('.score').forEach(row => {
+      const score = result.probabilities[row.dataset.species];
+      row.querySelector('strong').textContent = score.toFixed(1) + '%';
+      row.querySelector('.fill').style.width = score + '%';
+    });
+  } catch (e) {
+    error.textContent = 'Unable to predict. Run the FastAPI server and open this page at http://127.0.0.1:8000/.';
+  } finally {
+    controls.forEach(control => control.disabled = false);
+    btn.disabled = false;
+    btn.textContent = 'Predict species →';
+  }
+});
+</script>
+</body>
+</html>
